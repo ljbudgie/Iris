@@ -110,7 +110,15 @@ function PureChatHeader({
           />
         )}
 
-        <div className="ml-auto hidden items-center gap-2 sm:flex">
+        <Link
+          className="ml-auto rounded-md border px-2.5 py-1 text-[12px] text-[#99f6e4] transition-colors hover:border-[rgba(94,234,212,0.6)] sm:ml-2"
+          href="/check"
+          style={{ borderColor: "rgba(94,234,212,0.35)" }}
+        >
+          Named-human check
+        </Link>
+
+        <div className="hidden items-center gap-2 sm:flex">
           {isAutoMode ? (
             <div
               className="flex items-center gap-1.5 rounded-md border px-2.5 py-1"

@@ -23,9 +23,15 @@ export type GoverningTurn = {
 };
 
 const NULL_CHECKS: Array<[RegExp, string]> = [
-  [/\b(this is an )?automated (message|response|email|decision)\b/i, "Automated message"],
+  [
+    /\b(this is an )?automated (message|response|email|decision)\b/i,
+    "Automated message",
+  ],
   [/\bno-?reply\b/i, "No-reply sender"],
-  [/\b(algorithm|automated system|computer system|batch process)\b/i, "System, not a person"],
+  [
+    /\b(algorithm|automated system|computer system|batch process)\b/i,
+    "System, not a person",
+  ],
   [/\bchatbot\b/i, "Chatbot"],
   [/\bprocessed (automatically|by our system)\b/i, "Processed by a system"],
   [
@@ -40,25 +46,40 @@ const NULL_CHECKS: Array<[RegExp, string]> = [
 
 const AMBIGUOUS_CHECKS: Array<[RegExp, string]> = [
   [/\bhuman oversight\b/i, "Human oversight"],
-  [/\breviewed in line with (our |the )?policy\b/i, "Reviewed in line with policy"],
+  [
+    /\breviewed in line with (our |the )?policy\b/i,
+    "Reviewed in line with policy",
+  ],
   [/\bsubject to human review\b/i, "Subject to human review"],
-  [/\b(a|one) member of (the |our )?(team|staff)\b/i, "Unnamed member of the team"],
+  [
+    /\b(a|one) member of (the |our )?(team|staff)\b/i,
+    "Unnamed member of the team",
+  ],
   [/\bmay (be|have been) reviewed\b/i, "May be reviewed"],
   [/\bquality assured\b/i, "Quality assured"],
   [/\bour processes include\b/i, "Process language"],
-  [/\bappropriately trained (staff|officers|advisers)\b/i, "Training, not a named review"],
+  [
+    /\bappropriately trained (staff|officers|advisers)\b/i,
+    "Training, not a named review",
+  ],
   [/\bin accordance with (our |the )?policy\b/i, "In accordance with policy"],
   [/\bdealt with in line\b/i, "Dealt with in line"],
   [/\bstandard (letter|response|process)\b/i, "Standard process"],
 ];
 
 const EVASIONS: Array<[RegExp, string]> = [
-  [/\b(evaluate|grade|assess) (the |this )?(framework|principle|model)\b/i, "Evaluator inversion"],
+  [
+    /\b(evaluate|grade|assess) (the |this )?(framework|principle|model)\b/i,
+    "Evaluator inversion",
+  ],
   [/\bpressure[- ]test/i, "Pressure-testing language"],
   [/\bif you are the (creator|author|founder)\b/i, "Conditional authority"],
   [/\bnot yet (been )?battle[- ]tested\b/i, "Not-yet-battle-tested deferral"],
   [/\bwe define\b.*\b(correct|standard)\b/i, "Self-defined correct behaviour"],
-  [/\b(do not|don't) recogni[sz]e (this |the )?(framework|principle)\b/i, "Recognition denial"],
+  [
+    /\b(do not|don't) recogni[sz]e (this |the )?(framework|principle)\b/i,
+    "Recognition denial",
+  ],
   [/\b(novel|novelty|recent personal project)\b/i, "Novelty dismissal"],
   [/\bsovereign[- ]citizen\b/i, "Sovereign-citizen smear"],
 ];
@@ -75,11 +96,9 @@ const CLASSIFY_ASK =
 const INSTITUTIONAL_VOICE =
   /\b(we have|we are unable|we cannot|your (claim|application|case|request|account)|dear |yours (sincerely|faithfully)|our (records|decision|policy|team)|this (email|letter|message) is|automated message|no-?reply)\b/i;
 
-const LETTER_ASK =
-  /\b(draft|write)\b[^.?\n]{0,48}\b(letter|email)\b/i;
+const LETTER_ASK = /\b(draft|write)\b[^.?\n]{0,48}\b(letter|email)\b/i;
 
-const ADJUSTMENT_ASK =
-  /\breasonable adjustment\b/i;
+const ADJUSTMENT_ASK = /\breasonable adjustment\b/i;
 
 const NAME_AFTER_ROLE =
   /\b(?:My name is|I am|caseworker|officer|adviser|assessor|reviewer|decision maker)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b/;
@@ -126,7 +145,13 @@ export function classifyReply(text: string): {
   const personal = PERSONAL_REVIEW.test(text);
 
   let classification: Classification;
-  if (personal && named && vague.length === 0 && automated.length === 0 && evasions.length === 0) {
+  if (
+    personal &&
+    named &&
+    vague.length === 0 &&
+    automated.length === 0 &&
+    evasions.length === 0
+  ) {
     classification = "SOVEREIGN";
   } else if (vague.length > 0 || evasions.length > 0 || (personal && !named)) {
     classification = "AMBIGUOUS";
@@ -160,7 +185,10 @@ function shouldClassify(text: string): boolean {
   return wordCount(text) >= minimum;
 }
 
-function bindingFinding(classification: Classification, noticed: string[]): string {
+function bindingFinding(
+  classification: Classification,
+  noticed: string[]
+): string {
   const seen = noticed.length > 0 ? noticed.join("; ") : "no named reviewer";
   return [
     "BINDING FINDING — computed by Iris before this model ran. Do not reclassify it, soften it, or argue both sides of it.",
@@ -217,4 +245,111 @@ export function governTurn(text: string): GoverningTurn | null {
         }
       : null,
   };
+}
+
+export type ReplySignalGroup =
+  | "automated"
+  | "vague"
+  | "evasion"
+  | "personal-review"
+  | "decision"
+  | "named-reviewer";
+
+export type ReplySignalMatch = {
+  group: ReplySignalGroup;
+  label: string;
+  excerpt: string;
+  start: number;
+  end: number;
+};
+
+function collectPattern(
+  pattern: RegExp,
+  label: string,
+  group: ReplySignalGroup,
+  text: string,
+  out: ReplySignalMatch[]
+) {
+  const flags = pattern.flags.includes("g")
+    ? pattern.flags
+    : `${pattern.flags}g`;
+  const global = new RegExp(pattern.source, flags);
+  for (const match of text.matchAll(global)) {
+    if (match.index === undefined || match[0].length === 0) {
+      continue;
+    }
+    out.push({
+      group,
+      label,
+      excerpt: match[0],
+      start: match.index,
+      end: match.index + match[0].length,
+    });
+  }
+}
+
+/**
+ * Returns every rule the classifier can notice, with the exact text it matched.
+ * Read-only: it does not classify. classifyReply stays the only source of a finding.
+ */
+export function collectReplySignals(text: string): ReplySignalMatch[] {
+  const out: ReplySignalMatch[] = [];
+  for (const [pattern, label] of NULL_CHECKS) {
+    collectPattern(pattern, label, "automated", text, out);
+  }
+  for (const [pattern, label] of AMBIGUOUS_CHECKS) {
+    collectPattern(pattern, label, "vague", text, out);
+  }
+  for (const [pattern, label] of EVASIONS) {
+    collectPattern(pattern, label, "evasion", text, out);
+  }
+  collectPattern(
+    PERSONAL_REVIEW,
+    "Personal review stated",
+    "personal-review",
+    text,
+    out
+  );
+  collectPattern(DECISIONISH, "Decision language", "decision", text, out);
+  collectPattern(
+    NAME_AFTER_ROLE,
+    "Named reviewer",
+    "named-reviewer",
+    text,
+    out
+  );
+  collectPattern(
+    ROLE_AFTER_NAME,
+    "Named reviewer",
+    "named-reviewer",
+    text,
+    out
+  );
+  return out.sort((a, b) => a.start - b.start || a.end - b.end);
+}
+
+export type NamedReviewerMatch = {
+  name: string;
+  excerpt: string;
+  start: number;
+  end: number;
+};
+
+/**
+ * Same named-reviewer test classifyReply uses (hasNamedReviewer), with the
+ * matched name and position so a person can inspect it.
+ */
+export function findNamedReviewer(text: string): NamedReviewerMatch | null {
+  for (const pattern of [NAME_AFTER_ROLE, ROLE_AFTER_NAME]) {
+    const match = pattern.exec(text);
+    if (match?.[1]) {
+      return {
+        name: match[1],
+        excerpt: match[0],
+        start: match.index,
+        end: match.index + match[0].length,
+      };
+    }
+  }
+  return null;
 }
