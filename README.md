@@ -10,6 +10,18 @@ It is governed by [The Burgess Principle](https://github.com/ljbudgie/burgess-pr
 
 ---
 
+## Start here: the named-human check
+
+The front door of Iris is the named-human check at [`/check`](https://iris-gate.vercel.app/check). It works with no sign-in, no API key, and no AI model.
+
+1. Try a worked example, paste the reply an institution sent you, or import a redacted case as a `.txt` or `.json` file.
+2. Iris runs the deterministic classifier in [`lib/ai/governing-layer.ts`](./lib/ai/governing-layer.ts) and locks a finding of **SOVEREIGN**, **NULL**, or **AMBIGUOUS** before any model speaks.
+3. Four panels sit side by side: **Evidence** (the reply, with the matched text highlighted, and a local SHA-256 commitment in the same form as [`lib/person-gate`](./lib/person-gate/index.ts)), **Named authority** (whether a named human and role were found, or the gap), **Reasoning** (the rules behind the finding), and **Timestamps** (the reply date if known, the UTC inspection time, and a receipt commitment ID).
+4. Export a written handoff as Markdown or JSON, or copy a short summary.
+5. If you want help, open the chat and ask Iris to explain the gaps or draft a follow-up. The model may explain. It cannot change the finding. You decide.
+
+The check runs in your browser, so the reply text is not sent to a server. See [`lib/check/inspect-case.ts`](./lib/check/inspect-case.ts). Not legal advice.
+
 ## The question
 
 Ask this, word for word:
@@ -285,3 +297,7 @@ Licensed under the terms in [`LICENSE`](./LICENSE) ("SEE LICENSE IN LICENSE", pe
 Built by Lewis Burgess and contributors, on top of the [Burgess Principle](https://github.com/ljbudgie/burgess-principle) (UK00004343685).
 
 Take care.
+
+## Certification mark and licence notice
+
+The open-source licence in [`LICENSE`](./LICENSE) covers the code in this repository only. Use of UK Certification Mark UK00004343685 (registered with the UK Intellectual Property Office) and "Burgess Principle Certified" status is not granted by that licence. It remains strictly governed by The Burgess Principle Limited's certification regulations.

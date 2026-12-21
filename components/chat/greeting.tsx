@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 const ACTIONS = [
   {
     label: "They refused a reasonable adjustment",
@@ -46,8 +48,8 @@ export const Greeting = ({
             fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui",
           }}
         >
-          I will work out what to ask. You do not need to pick a model or open
-          a tool first.
+          I will work out what to ask. You do not need to pick a model or open a
+          tool first.
         </p>
       </div>
 
@@ -69,6 +71,21 @@ export const Greeting = ({
           </button>
         ))}
       </div>
+
+      <Link
+        className="w-full max-w-sm rounded-xl border px-4 py-3 text-left text-[14px] text-[#99f6e4] transition-colors hover:border-[rgba(94,234,212,0.6)] hover:text-[#ccfbf1]"
+        href="/check"
+        style={{
+          fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui",
+          borderColor: "rgba(94,234,212,0.35)",
+          background: "var(--surface-2)",
+        }}
+      >
+        <span className="block font-medium">Check a reply they sent you</span>
+        <span className="block text-[12px] text-[#a1a1aa]">
+          Named-human check. No sign-in and no AI model needed.
+        </span>
+      </Link>
     </div>
   );
 };

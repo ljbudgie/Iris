@@ -9,6 +9,7 @@ import {
   ListTodoIcon,
   PanelLeftIcon,
   PenSquareIcon,
+  ScanSearchIcon,
   ShieldCheckIcon,
   TrashIcon,
 } from "lucide-react";
@@ -142,6 +143,18 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                   >
                     <PenSquareIcon className="size-4" />
                     <span className="font-medium">New chat</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    className="rounded-lg text-sidebar-foreground/80 transition-colors duration-150 hover:text-sidebar-foreground"
+                    tooltip="Named-human check"
+                  >
+                    <Link href="/check" onClick={() => setOpenMobile(false)}>
+                      <ScanSearchIcon className="size-4" />
+                      <span className="text-[13px]">Named-human check</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 {user && (
